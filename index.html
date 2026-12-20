@@ -321,6 +321,11 @@
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
     /* ===== READER ===== */
+    #readerView.slow-auto-scroll {
+      transform: translate3d(0, var(--auto-scroll-offset, 0px), 0);
+      will-change: transform;
+    }
+
     .reader-header {
       padding: 2rem 0 1.75rem;
       border-bottom: 1px solid var(--border);
@@ -12688,6 +12693,7 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
     let autoScrollLastTime = 0;
     let autoScrollRAF = null;
     let autoScrollRemainder = 0;
+    const readerView = $('#readerView');
 
     const autoScrollStep = (ts) => {
       if (!autoScrollActive) return;
@@ -12709,6 +12715,10 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
         window.scrollTo({ top: Math.min(current + autoScrollRemainder, maxScroll), behavior: 'instant' });
         autoScrollRemainder -= window.scrollY - current;
       }
+      // Show the fractional movement between native scroll steps at the slowest speeds.
+      const smooth = settings.autoScrollSpeed <= 0.3;
+      readerView.classList.toggle('slow-auto-scroll', smooth);
+      if (smooth) readerView.style.setProperty('--auto-scroll-offset', `${-autoScrollRemainder}px`);
       autoScrollRAF = requestAnimationFrame(autoScrollStep);
     };
 
@@ -12730,6 +12740,8 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       autoScrollRAF = null;
       autoScrollLastTime = 0;
       autoScrollRemainder = 0;
+      readerView.classList.remove('slow-auto-scroll');
+      readerView.style.removeProperty('--auto-scroll-offset');
       const btn = $('#autoScrollBtn');
       btn.textContent = '▶';
       btn.classList.remove('active');
