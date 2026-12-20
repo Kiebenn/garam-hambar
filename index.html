@@ -136,6 +136,7 @@
     }
     .icon-btn.hidden { display: none; }
     .settings-icon { font-size: 1.15rem; line-height: 1; }
+    .editor-pen { font-size: 1.25rem; line-height: 1; }
 
     main {
       max-width: var(--max-width);
@@ -364,6 +365,45 @@
       text-align: left;
     }
     .reader-content em { font-style: italic; }
+    ::highlight(garam-hambar-notes) {
+      background-color: color-mix(in srgb, var(--accent) 24%, var(--bg));
+      color: var(--ink);
+    }
+
+    .editor-dialog {
+      width: min(36rem, calc(100% - 1.5rem));
+      max-height: 85dvh;
+      margin: auto;
+      padding: clamp(1rem, 3vw, 1.6rem);
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--ink);
+      font: .92rem/1.55 var(--sans);
+      overscroll-behavior: contain;
+    }
+    .editor-dialog::backdrop { background: rgb(14 12 10 / .58); }
+    .editor-dialog h2 { font: 1.4rem/1.3 var(--serif); }
+    .editor-dialog h3 { margin: 1.2rem 0 .5rem; font-size: .95rem; }
+    .editor-dialog p { margin: .6rem 0; }
+    .editor-dialog label { display: block; margin: .65rem 0 .25rem; }
+    .editor-dialog textarea {
+      display: block; width: 100%; min-height: 6rem; padding: .7rem;
+      resize: vertical; border: 1px solid var(--border); border-radius: 6px;
+      background: var(--bg-elevated); color: var(--ink);
+      font: inherit; font-size: 1rem;
+    }
+    .editor-dialog button:disabled { opacity: .55; cursor: default; }
+    .editor-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .65rem; }
+    .editor-dialog blockquote {
+      margin: .6rem 0; padding-left: .75rem; border-left: 2px solid var(--border);
+      font-family: var(--serif);
+    }
+    .editor-list { list-style: none; }
+    .editor-list li { padding: .8rem 0; border-top: 1px solid var(--border); }
+    .editor-dialog blockquote, .editor-list p { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .editor-note-meta { color: var(--ink-soft); font-size: .8rem; }
 
     .divider {
       display: grid;
@@ -505,6 +545,9 @@
       <div class="topbar-actions">
         <button class="icon-btn hidden" id="backToCoverBtn" title="Sampul" aria-label="Kembali ke sampul">⌂</button>
         <button class="icon-btn hidden" id="autoScrollBtn" title="Auto scroll" aria-label="Gulir otomatis" aria-pressed="false">▶</button>
+        <button class="icon-btn hidden" id="editorNotesBtn" title="Catatan editor" aria-label="Catatan editor" aria-haspopup="dialog">
+          <span class="editor-pen" aria-hidden="true">&#x270e;</span>
+        </button>
         <button class="icon-btn" id="tocBtn" title="Daftar Isi" aria-label="Buka daftar isi" aria-controls="tocView" aria-expanded="false">☰</button>
         <button class="icon-btn" id="settingsBtn" title="Pengaturan baca" aria-label="Pengaturan baca" aria-controls="settingsPanel" aria-expanded="false">
           <span class="settings-icon" aria-hidden="true">&#x2699;&#xfe0e;</span>
@@ -595,6 +638,28 @@
     </div>
     <nav class="chapter-nav" id="chapterNav"></nav>
   </main>
+
+  <dialog class="editor-dialog" id="editorDialog" aria-labelledby="editorTitle">
+    <h2 id="editorTitle">Catatan editor</h2>
+    <p id="editorHint"></p>
+    <blockquote id="editorQuote" class="hidden"></blockquote>
+    <form id="editorForm">
+      <label for="editorComment">Komentar atau saran revisi</label>
+      <textarea id="editorComment" required></textarea>
+      <div class="editor-tools">
+        <button type="submit" class="btn-primary" id="saveEditorNoteBtn">Simpan catatan</button>
+        <button type="button" class="btn-ghost hidden" id="cancelEditorEditBtn">Batal edit</button>
+      </div>
+    </form>
+    <p id="editorStatus" role="status"></p>
+    <h3>Catatan bab ini</h3>
+    <p id="editorEmpty">Belum ada catatan.</p>
+    <ul class="editor-list" id="editorList"></ul>
+    <div class="editor-tools">
+      <button type="button" class="btn-ghost" id="exportEditorNotesBtn">Unduh catatan (.md)</button>
+      <form method="dialog"><button class="btn-ghost">Tutup</button></form>
+    </div>
+  </dialog>
 
   <footer class="feedback">
     <a id="feedbackLink" href="mailto:jackysoe00@gmail.com">Kirim masukan</a>
@@ -12385,6 +12450,7 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       {
         title: "Tanggal yang Dilepas",
         status: "draft",
+        draftRevision: "rev6",
         locked: true,
         content: `
 Seseorang sedang menyapu halaman ketika aku terbangun.
@@ -13070,8 +13136,8 @@ Rangga berhenti di depan pintu kamarnya.
       catch { return null; }
     };
     const writeStorage = (key, value) => {
-      try { localStorage.setItem(key, value); }
-      catch { /* Fitur tetap dapat digunakan selama halaman terbuka. */ }
+      try { localStorage.setItem(key, value); return true; }
+      catch { return false; }
     };
     const readData = (key) => {
       try { return JSON.parse(readStorage(key)); }
@@ -13144,6 +13210,213 @@ Rangga berhenti di depan pintu kamarnya.
 
     const escapeHTML = (str) =>
       str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // ===== CATATAN EDITOR =====
+    const editorDialog = $('#editorDialog');
+    const editorNotesByChapter = new Map();
+    const editorHighlight = 'garam-hambar-notes';
+    let editorSelection = null;
+    let editorEditIndex = null;
+
+    const inDraftReader = () => state.view === 'reader' && draftAccess && isDraft(state.currentChapter);
+    const editorNotesKey = () => `garam-hambar:editor-notes:${state.currentChapter + 1}`;
+    const editorRevision = () => chapters[state.currentChapter].draftRevision ?? 'Draf awal';
+
+    const editorNotes = () => {
+      if (!editorNotesByChapter.has(state.currentChapter)) {
+        const saved = readData(editorNotesKey());
+        editorNotesByChapter.set(state.currentChapter, Array.isArray(saved) ? saved : []);
+      }
+      return editorNotesByChapter.get(state.currentChapter);
+    };
+
+    const captureEditorSelection = () => {
+      const selection = window.getSelection();
+      if (!inDraftReader() || editorDialog.open || !selection?.rangeCount || selection.isCollapsed) return;
+      const range = selection.getRangeAt(0);
+      const content = $('#readerContent');
+      if (!content.contains(range.startContainer) || !content.contains(range.endContainer)) {
+        editorSelection = null;
+        return;
+      }
+      const parts = [];
+      Array.from(content.children).forEach((block, index) => {
+        if (block.classList.contains('divider') || !range.intersectsNode(block)) return;
+        const part = document.createRange();
+        part.selectNodeContents(block);
+        if (block.contains(range.startContainer)) part.setStart(range.startContainer, range.startOffset);
+        if (block.contains(range.endContainer)) part.setEnd(range.endContainer, range.endOffset);
+        const text = part.toString();
+        if (!text.trim()) return;
+        const prefix = document.createRange();
+        prefix.selectNodeContents(block);
+        prefix.setEnd(part.startContainer, part.startOffset);
+        const start = prefix.toString().length;
+        parts.push({ index, start, end: start + text.length, text, blockText: block.textContent });
+      });
+      editorSelection = parts.length ? parts : null;
+    };
+
+    const editorNoteMatches = (note) => {
+      const blocks = $('#readerContent').children;
+      return note.revision === editorRevision() && note.parts.every(({ index, blockText }) =>
+        blocks[index]?.textContent === blockText);
+    };
+
+    const editorTextPoint = (block, offset) => {
+      const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (offset <= node.length) return [node, offset];
+        offset -= node.length;
+      }
+      return null;
+    };
+
+    const paintEditorNotes = () => {
+      if (!globalThis.CSS?.highlights || !globalThis.Highlight) return;
+      const highlight = new Highlight();
+      const blocks = $('#readerContent').children;
+      for (const note of editorNotes()) {
+        if (!editorNoteMatches(note)) continue;
+        for (const { index, start, end } of note.parts) {
+          const from = editorTextPoint(blocks[index], start);
+          const to = editorTextPoint(blocks[index], end);
+          if (!from || !to) continue;
+          const range = document.createRange();
+          range.setStart(...from);
+          range.setEnd(...to);
+          highlight.add(range);
+        }
+      }
+      CSS.highlights.set(editorHighlight, highlight);
+    };
+
+    const clearEditorView = () => {
+      if (editorDialog.open) editorDialog.close();
+      editorSelection = null;
+      editorEditIndex = null;
+      globalThis.CSS?.highlights?.delete(editorHighlight);
+    };
+
+    const editorExcerpt = (parts) => parts.map(part => part.text.trim()).join('\n\n');
+    const editorLocation = (note) => {
+      const first = note.parts[0].index + 1;
+      const last = note.parts.at(-1).index + 1;
+      return first === last ? `Bagian ${first}` : `Bagian ${first}–${last}`;
+    };
+
+    const showEditorComposer = () => {
+      const editing = editorEditIndex === null ? null : editorNotes()[editorEditIndex];
+      const parts = editing?.parts ?? editorSelection;
+      $('#editorHint').textContent = editing ? 'Sunting catatan untuk kutipan ini.'
+        : parts ? 'Tambahkan komentar untuk teks yang disorot.'
+        : 'Sorot kalimat atau paragraf di halaman baca, lalu ketuk ikon pena untuk memberi catatan.';
+      $('#editorQuote').classList.toggle('hidden', !parts);
+      $('#editorQuote').textContent = parts ? editorExcerpt(parts) : '';
+      const field = $('#editorComment');
+      field.disabled = !parts;
+      field.value = editing?.comment ?? '';
+      $('#saveEditorNoteBtn').disabled = !parts;
+      $('#cancelEditorEditBtn').classList.toggle('hidden', !editing);
+    };
+
+    const showEditorNotes = () => {
+      const notes = editorNotes();
+      $('#editorEmpty').classList.toggle('hidden', notes.length > 0);
+      $('#exportEditorNotesBtn').disabled = notes.length === 0;
+      $('#editorList').innerHTML = notes.map((note, index) => `
+        <li>
+          <div class="editor-note-meta">${editorLocation(note)} · ${escapeHTML(note.revision)}${editorNoteMatches(note) ? '' : ' · Kutipan versi lama'}</div>
+          <blockquote>${escapeHTML(editorExcerpt(note.parts))}</blockquote>
+          <p>${escapeHTML(note.comment)}</p>
+          <div class="editor-tools">
+            <button class="btn-ghost" type="button" data-edit-note="${index}">Edit</button>
+            <button class="btn-ghost" type="button" data-delete-note="${index}">Hapus</button>
+          </div>
+        </li>`).join('');
+    };
+
+    const saveEditorNotes = () => {
+      const saved = writeStorage(editorNotesKey(), JSON.stringify(editorNotes()));
+      paintEditorNotes();
+      showEditorComposer();
+      showEditorNotes();
+      $('#editorStatus').textContent = saved ? 'Catatan disimpan di browser ini.'
+        : 'Catatan belum tersimpan di browser. Unduh sebelum menutup halaman.';
+    };
+
+    const exportEditorNotes = () => {
+      const chapter = state.currentChapter + 1;
+      const quote = (value) => value.split(/\r?\n/).map(line => `> ${escapeHTML(line)}`).join('\n');
+      const entries = editorNotes().map((note, index) => [
+        `## ${index + 1}. ${editorLocation(note)}`,
+        `Versi draf: ${note.revision}`,
+        '**Kutipan**', quote(editorExcerpt(note.parts)),
+        '**Catatan revisi**', quote(note.comment)
+      ].join('\n\n'));
+      const markdown = [`# Garam Hambar — Bab ${chapter}: ${chapters[state.currentChapter].title}`, ...entries].join('\n\n') + '\n';
+      const url = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `garam-hambar-bab-${chapter}-catatan.md`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    const bindEditorNotes = () => {
+      document.addEventListener('selectionchange', captureEditorSelection);
+      $('#readerContent').addEventListener('pointerdown', () => { editorSelection = null; });
+      $('#editorNotesBtn').addEventListener('mousedown', event => {
+        // Keep the native selection available when the pen takes focus.
+        if (editorSelection) event.preventDefault();
+      });
+      $('#editorNotesBtn').onclick = () => {
+        if (!inDraftReader()) return;
+        captureEditorSelection();
+        stopAutoScroll();
+        editorEditIndex = null;
+        $('#editorStatus').textContent = '';
+        showEditorComposer();
+        showEditorNotes();
+        editorDialog.showModal();
+        if (editorSelection) $('#editorComment').focus();
+      };
+      editorDialog.addEventListener('close', () => {
+        editorSelection = null;
+        editorEditIndex = null;
+        window.getSelection()?.removeAllRanges();
+      });
+      $('#editorForm').onsubmit = (event) => {
+        event.preventDefault();
+        const comment = $('#editorComment').value.trim();
+        if (!inDraftReader() || !comment) return;
+        const notes = editorNotes();
+        if (editorEditIndex !== null) notes[editorEditIndex].comment = comment;
+        else if (editorSelection) notes.push({ revision: editorRevision(), parts: editorSelection, comment });
+        else return;
+        editorEditIndex = null;
+        editorSelection = null;
+        saveEditorNotes();
+      };
+      $('#editorList').onclick = (event) => {
+        const button = event.target.closest('button');
+        if (!button || !inDraftReader()) return;
+        if (button.hasAttribute('data-edit-note')) {
+          editorEditIndex = Number(button.dataset.editNote);
+          showEditorComposer();
+          $('#editorComment').focus();
+        } else if (window.confirm('Hapus catatan ini?')) {
+          editorNotes().splice(Number(button.dataset.deleteNote), 1);
+          editorEditIndex = null;
+          saveEditorNotes();
+        }
+      };
+      $('#cancelEditorEditBtn').onclick = () => {
+        editorEditIndex = null;
+        showEditorComposer();
+      };
+      $('#exportEditorNotesBtn').onclick = exportEditorNotes;
+    };
 
     const formatInline = (str) => {
       const safe = escapeHTML(str);
@@ -13238,6 +13511,7 @@ Rangga berhenti di depan pintu kamarnya.
 
     const renderChapter = () => {
       stopAutoScroll();
+      clearEditorView();
       const ch = chapters[state.currentChapter];
       if (!ch) return;
 
@@ -13247,6 +13521,7 @@ Rangga berhenti di depan pintu kamarnya.
       $('#readerDraftLabel').classList.toggle('hidden', !isDraft(state.currentChapter));
       $('#chapterTitle').textContent = ch.title;
       $('#readerContent').innerHTML = parseContent(ch.content);
+      if (inDraftReader()) paintEditorNotes();
       $('#readerActionStatus').textContent = '';
       updateReadButton();
       if (newChapters.delete(state.currentChapter)) saveChapterStatus();
@@ -13277,6 +13552,7 @@ Rangga berhenti di depan pintu kamarnya.
 
       $('#backToCoverBtn').classList.toggle('hidden', state.view === 'cover');
       $('#autoScrollBtn').classList.toggle('hidden', state.view !== 'reader');
+      $('#editorNotesBtn').classList.toggle('hidden', !inDraftReader());
       $('#tocBtn').textContent = state.view === 'toc' ? '✕' : '☰';
       $('#tocBtn').setAttribute('aria-label', state.view === 'toc' ? 'Tutup daftar isi' : 'Buka daftar isi');
       $('#tocBtn').setAttribute('aria-expanded', state.view === 'toc');
@@ -13294,6 +13570,7 @@ Rangga berhenti di depan pintu kamarnya.
         $('#topbarTitle').textContent = `${novelMeta.title} — ${novelMeta.author}`;
         document.title = `${novelMeta.title} — ${novelMeta.author}`;
         stopAutoScroll();
+        clearEditorView();
       }
       if (state.view === 'draft') {
         $('#draftTitle').textContent = `Draft · Bab ${state.currentChapter + 1}: ${chapters[state.currentChapter].title}`;
@@ -13491,6 +13768,7 @@ Rangga berhenti di depan pintu kamarnya.
     // ===== INIT =====
     const init = () => {
       history.scrollRestoration = 'manual';
+      bindEditorNotes();
       renderCover();
       applySettings();
       saveChapterStatus();
@@ -13636,6 +13914,7 @@ Rangga berhenti di depan pintu kamarnya.
       }, { passive: true });
 
       addEventListener('keydown', (e) => {
+        if (editorDialog.open) return;
         if (e.key === 'Escape') {
           closeSettings();
         }
