@@ -657,6 +657,7 @@
     <ul class="editor-list" id="editorList"></ul>
     <div class="editor-tools">
       <button type="button" class="btn-ghost" id="exportEditorNotesBtn">Unduh catatan (.md)</button>
+      <button type="button" class="btn-ghost" id="resetEditorNotesBtn">Reset catatan</button>
       <form method="dialog"><button class="btn-ghost">Tutup</button></form>
     </div>
   </dialog>
@@ -13324,6 +13325,7 @@ Rangga berhenti di depan pintu kamarnya.
       const notes = editorNotes();
       $('#editorEmpty').classList.toggle('hidden', notes.length > 0);
       $('#exportEditorNotesBtn').disabled = notes.length === 0;
+      $('#resetEditorNotesBtn').disabled = notes.length === 0;
       $('#editorList').innerHTML = notes.map((note, index) => `
         <li>
           <div class="editor-note-meta">${editorLocation(note)} · ${escapeHTML(note.revision)}${editorNoteMatches(note) ? '' : ' · Kutipan versi lama'}</div>
@@ -13336,13 +13338,15 @@ Rangga berhenti di depan pintu kamarnya.
         </li>`).join('');
     };
 
-    const saveEditorNotes = () => {
+    const saveEditorNotes = (
+      message = 'Catatan disimpan di browser ini.',
+      error = 'Catatan belum tersimpan di browser. Unduh sebelum menutup halaman.'
+    ) => {
       const saved = writeStorage(editorNotesKey(), JSON.stringify(editorNotes()));
       paintEditorNotes();
       showEditorComposer();
       showEditorNotes();
-      $('#editorStatus').textContent = saved ? 'Catatan disimpan di browser ini.'
-        : 'Catatan belum tersimpan di browser. Unduh sebelum menutup halaman.';
+      $('#editorStatus').textContent = saved ? message : error;
     };
 
     const exportEditorNotes = () => {
@@ -13416,6 +13420,18 @@ Rangga berhenti di depan pintu kamarnya.
         showEditorComposer();
       };
       $('#exportEditorNotesBtn').onclick = exportEditorNotes;
+      $('#resetEditorNotesBtn').onclick = () => {
+        if (!inDraftReader() || !editorNotes().length) return;
+        const chapter = state.currentChapter + 1;
+        if (!window.confirm(`Hapus semua catatan Bab ${chapter} dari browser ini, termasuk catatan revisi lama? Tindakan ini tidak dapat dibatalkan.`)) return;
+        editorNotesByChapter.set(state.currentChapter, []);
+        editorEditIndex = null;
+        editorSelection = null;
+        saveEditorNotes(
+          'Semua catatan bab ini sudah dihapus. Kamu bisa memulai lagi.',
+          'Penghapusan belum tersimpan di browser. Catatan lama mungkin muncul lagi setelah halaman dimuat ulang.'
+        );
+      };
     };
 
     const formatInline = (str) => {
