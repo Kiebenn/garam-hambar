@@ -12687,6 +12687,7 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
     let autoScrollActive = false;
     let autoScrollLastTime = 0;
     let autoScrollRAF = null;
+    let autoScrollRemainder = 0;
 
     const autoScrollStep = (ts) => {
       if (!autoScrollActive) return;
@@ -12698,10 +12699,16 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       const maxScroll = h.scrollHeight - h.clientHeight;
       const current = window.scrollY;
       if (current >= maxScroll - 1) {
+        window.scrollTo({ top: maxScroll, behavior: 'instant' });
         stopAutoScroll();
         return;
       }
-      window.scrollTo(0, current + pxPerSec * dt);
+      // Keep the movement that the browser rounds away at slow speeds.
+      autoScrollRemainder += pxPerSec * dt;
+      if (autoScrollRemainder > 0) {
+        window.scrollTo({ top: Math.min(current + autoScrollRemainder, maxScroll), behavior: 'instant' });
+        autoScrollRemainder -= window.scrollY - current;
+      }
       autoScrollRAF = requestAnimationFrame(autoScrollStep);
     };
 
@@ -12709,7 +12716,7 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       if (state.view !== 'reader') return;
       autoScrollActive = true;
       autoScrollLastTime = 0;
-      document.documentElement.style.scrollBehavior = 'auto';
+      autoScrollRemainder = 0;
       const btn = $('#autoScrollBtn');
       btn.textContent = '⏸';
       btn.classList.add('active');
@@ -12722,7 +12729,7 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       if (autoScrollRAF) cancelAnimationFrame(autoScrollRAF);
       autoScrollRAF = null;
       autoScrollLastTime = 0;
-      document.documentElement.style.scrollBehavior = '';
+      autoScrollRemainder = 0;
       const btn = $('#autoScrollBtn');
       btn.textContent = '▶';
       btn.classList.remove('active');
