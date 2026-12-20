@@ -134,6 +134,7 @@
       border-color: var(--accent);
     }
     .icon-btn.hidden { display: none; }
+    .settings-icon { font-size: 1.15rem; line-height: 1; }
 
     main {
       max-width: var(--max-width);
@@ -450,7 +451,9 @@
         <button class="icon-btn hidden" id="backToCoverBtn" title="Sampul" aria-label="Kembali ke sampul">⌂</button>
         <button class="icon-btn hidden" id="autoScrollBtn" title="Auto scroll" aria-label="Gulir otomatis" aria-pressed="false">▶</button>
         <button class="icon-btn" id="tocBtn" title="Daftar Isi" aria-label="Buka daftar isi" aria-controls="tocView" aria-expanded="false">☰</button>
-        <button class="icon-btn" id="settingsBtn" title="Pengaturan" aria-label="Pengaturan baca" aria-controls="settingsPanel" aria-expanded="false">Aa</button>
+        <button class="icon-btn" id="settingsBtn" title="Pengaturan baca" aria-label="Pengaturan baca" aria-controls="settingsPanel" aria-expanded="false">
+          <span class="settings-icon" aria-hidden="true">&#x2699;&#xfe0e;</span>
+        </button>
       </div>
     </div>
   </header>
