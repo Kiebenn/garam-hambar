@@ -1,9 +1,10 @@
 const cachePrefix = `garam-hambar:${self.registration.scope}:`;
-const cacheName = `${cachePrefix}1`;
+const cacheName = `${cachePrefix}2`;
 const home = new URL('./', self.registration.scope).href;
 const reader = new URL('index.html', home).href;
 const assets = [
   new URL('manifest.webmanifest', home).href,
+  new URL('icons/favicon.png', home).href,
   new URL('icons/garam-hambar-192.png', home).href,
   new URL('icons/garam-hambar-512.png', home).href
 ];

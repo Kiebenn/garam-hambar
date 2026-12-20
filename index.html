@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f5f1e8">
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/garam-hambar-192.png">
   <title>Garam Hambar — Jacky Soe</title>
@@ -292,6 +293,19 @@
     }
     .cover-synopsis h2 { font-size: 1.35em; font-weight: 400; }
     .cover-synopsis p { margin-top: .75em; }
+    @media (min-width: 800px) {
+      .cover-view {
+        max-width: 1100px;
+        display: grid;
+        grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
+        align-items: start;
+        gap: clamp(2rem, 5vw, 4.5rem);
+        padding: clamp(2rem, 4vw, 3.5rem) 2rem 4rem;
+      }
+      .cover-meta { margin-top: 0; text-align: left; }
+      .cover-actions { flex-flow: row wrap; }
+      .cover-synopsis { max-width: 76ch; }
+    }
     @media (display-mode: standalone) {
       .install-help { display: none; }
     }
