@@ -270,6 +270,23 @@
       padding: .1rem .5rem; flex-shrink: 0;
     }
     .toc-badge.new { color: var(--ink); background: var(--bg-elevated); }
+    .toc-badge.draft { color: var(--ink-soft); background: var(--bg-elevated); }
+    .draft-gate { max-width: 28rem; }
+    .draft-gate h1 { font-size: 1.6rem; font-weight: 400; }
+    .draft-gate p, .draft-gate form { margin-top: .8rem; }
+    .draft-gate form {
+      display: grid; gap: .55rem;
+      font: .88rem/1.5 var(--sans);
+    }
+    .draft-gate input {
+      width: 100%; padding: .7rem .85rem;
+      border: 1px solid var(--border); border-radius: 6px;
+      background: var(--bg-elevated); color: var(--ink);
+      font: inherit; font-size: 1rem;
+    }
+    .draft-gate .btn-primary { justify-self: start; }
+    .draft-gate a { color: var(--ink-soft); }
+    #draftError { color: var(--ink); min-height: 1.5em; }
     .reader-actions, .feedback, .install-help, .update-notice {
       font-family: var(--sans);
       font-size: .82rem;
@@ -551,10 +568,23 @@
     <ol class="toc-list" id="tocList"></ol>
   </main>
 
+  <main id="draftView" class="draft-gate hidden">
+    <h1 id="draftTitle"></h1>
+    <p>Bab ini masih draf dan belum menjadi bagian dari naskah kanon.</p>
+    <form id="draftForm">
+      <label for="draftPassword">Password editor</label>
+      <input id="draftPassword" type="password" autocomplete="current-password" required aria-describedby="draftError">
+      <button class="btn-primary" type="submit">Buka draf</button>
+      <span id="draftError" role="status"></span>
+    </form>
+    <p><a href="#daftar-isi">Kembali ke daftar isi</a></p>
+  </main>
+
   <!-- ===== READER ===== -->
   <main id="readerView" class="hidden">
     <div class="reader-header">
       <div class="chapter-num" id="chapterNum"></div>
+      <p class="chapter-num hidden" id="readerDraftLabel">Draft · belum kanon</p>
       <h1 id="chapterTitle"></h1>
     </div>
     <article class="reader-content" id="readerContent"></article>
@@ -634,7 +664,7 @@
 
     // ====================================================
     //  DAFTAR BAB
-    //  Bab 1–19 memiliki isi; Bab 20–42 berstatus On Going di daftar isi.
+    //  Bab 1–19 tersedia; Bab 20 adalah draf; Bab 21–42 masih On Going.
     // ====================================================
 
     const chapters = [
@@ -12352,7 +12382,646 @@ Dari ambang pintu kamar beliau, aku memanggil pelan.
 Bantal di atas tikar kubawa masuk ke kamar Ibuk.
         `
       },
-      { title: "Tanggal Yang Dilepas", content: "", status: "on-going", locked: true },
+      {
+        title: "Tanggal yang Dilepas",
+        status: "draft",
+        locked: true,
+        content: `
+Seseorang sedang menyapu halaman ketika aku terbangun. Srek, srek. Suara sapu lidi itu terdengar sampai ke kamar. Di sampingku sudah tidak ada Bu Rahmi.
+
+Dari celah pintu tampak ujung tikar yang kubentangkan semalam. Sempat kukira Rangga yang menyapu. Padahal dia sudah pulang setelah kami mengisi botol air minum Ibuk.
+
+Pukul lima lewat empat puluh tiga.
+
+Aku mengambil ponsel dari sisi ranjang. Ada tiga pesan Santi, satu di antaranya dikirim sebelum subuh.
+
+*Num, nanti sepulang kerja aku mampir ke rumah Ibuk, ya. Tak bonceng ke pabrik buat ambil motormu.*
+
+Aku sedang membalas pesan Santi ketika Bu Rahmi masuk membawa tumpukan baju.
+
+“Lho, udah bangun? Tadi Ibuk panggil-panggil, enggak nyaut.”
+
+“Ibuk belum mandi?”
+
+“Belum. Ini bajumu yang dibawain Bulik kemarin. Ibuk taruh sini, ya.”
+
+Bu Rahmi merapatkan pintu sebelum membuka lemari. Jaket Arlan yang tergantung di belakang pintu ikut terayun. Beliau memegang lengannya sebentar, lalu merogoh salah satu saku. Isinya sebungkus tisu yang tinggal separuh.
+
+“Biasanya dia nyimpen duit receh di sini.”
+
+Aku bangkit membantu Ibuk mengambil handuk di atas lemari. Ranjang belum sempat kami bereskan ketika seorang perempuan di depan rumah menanyakan kantong sampah di teras.
+
+“Biar aku aja, Buk. Ibuk mandi.”
+
+Di halaman, seorang ibu sedang mengumpulkan gelas plastik bekas minuman semalam. Kubukakan kantong sampah untuknya. Dua orang lelaki mengangkat bangku panjang ke teras. Sebagian kursi dan tikar masih diperlukan nanti malam.
+
+“Mbak, gelas kaca yang di dapur dicuci aja, ya. Itu pinjem dari musala.”
+
+“Iya, Bu.”
+
+Di dekat keran ada ember berisi sampah basah. Daun pisang bekas bungkus makanan masih melekat di dasarnya setelah kutuang isi ember ke kantong sampah. Kulepas juga daun itu sebelum membilas tangan dan mengambil ponsel.
+
+Bu Rini baru mengangkat telepon pada panggilan kedua. Rupanya beliau sudah mendapat kabar dari Santi. Aku minta izin sampai besok.
+
+“Kamu masuk Jumat aja, Num. Kalau masih ada apa-apa, kabari saya.”
+
+“Iya, Bu. Terima kasih.”
+
+Telepon baru saja kututup ketika Bu Rahmi muncul dari arah dapur.
+
+“Lho, Nduk, sarapan dulu. Nanti aja itu.”
+
+Ibuk sudah berganti baju. Di meja makan ada dua potong tempe. Potongan yang lebih besar dipindahkannya ke piringku.
+
+“Ini buatmu.”
+
+Kami makan sambil mendengarkan ibu tadi berteriak dari luar, menanyakan letak sapu ijuk.
+
+***
+
+Sore itu Santi mampir sepulang kerja. Ia memboncengkanku ke pabrik untuk mengambil motor dan menunggu sampai mesinnya menyala. Aku mampir ke rumah sendiri dulu untuk mengambil seragam, pakaian dalam, dan beberapa potong baju.
+
+Rangga sedang makan di depan televisi. Pinggir telur goreng di piringnya sudah kecokelatan. Tudung saji di meja masih terbuka.
+
+“Goreng telur sendiri, Ga?”
+
+“He-em.”
+
+“Enggak beli sayur?”
+
+“Tadi pagi beli sop. Tinggal kuahnya, Kak.”
+
+Nasi di penanak masih cukup untuk malam. Di dekat kompor ada dua kulit telur yang belum dibuang.
+
+“Nanti kalau ke tempat Ibuk, bawain bajuku yang di jemuran, ya. Yang udah kering aja.”
+
+“Boleh. Kakak enggak tidur sini?”
+
+“Aku temenin Ibuk dulu.”
+
+“Nanti aku boleh makan di sana, Kak?”
+
+“Ya boleh. Tapi jangan ke sana cuma pas makan.”
+
+“Lha, iya.”
+
+Surat gadai dan amplop dari Arlan masih ada di dalam tas. Keduanya kusimpan di laci kamar, terpisah dari uang belanja. Rangga masih mencuci piring ketika aku pamit. Kuminta dia mengunci pagar nanti.
+
+Tak lama setelah aku kembali ke rumah Ibuk, Mas Hadi datang bersama salah seorang anak bengkel mengantar motor Arlan. Kuncinya ditaruh di meja makan. Aku sekalian menanyakan perempuan yang meminjamkan sandal kepada Ibuk di rumah sakit.
+
+“Oh, yang kemarin itu? Nanti saya tanyain ke orang rumah sakit, Mbak. Sandalnya saya bawain sekalian.”
+
+Sandal bunga yang kemarin dicuci Rangga sudah kering. Aku memasukkannya ke kantong dan menyerahkannya kepada Mas Hadi. Sebelum pamit, ia bilang barang Arlan yang masih di bengkel tidak perlu buru-buru diambil.
+
+Motor itu diparkirkan di sisi teras, dekat dinding. Bu Rahmi mengusap joknya dengan lap bekas, kemudian menyuruhku mengambil kunci yang ditinggalkan di meja.
+
+“Taruh bareng dompetnya aja, Num.”
+
+Selepas isya, kulihat Pak Burhan melambaikan tangan sebelum duduk di teras bersama Paklik.
+
+“Rangga ikut tahlilan, Mbak?”
+
+“Iya, Pak. Masih di belakang.”
+
+“Oh, ya udah. Bapak di sini aja.”
+
+Malam berikutnya beliau datang lagi. Seusai tahlil, Pak Burhan membantu Paklik menggeser kursi-kursi ke dinding agar sepeda motor tamu bisa keluar. Rangga menyusul membawakan helmnya.
+
+“Bapak pulang dulu, Ga. Besok masuk, kan?”
+
+“Iya, Pak.”
+
+“Ya jangan tidur kemaleman.”
+
+***
+
+Jumat pagi, aku kembali duduk di depan mesin jahit.
+
+Sandal kerjaku masih tersimpan dalam kantong kain di bawah meja. Kotak bekal yang kutinggalkan hari Selasa rupanya sudah dicuci Santi dan disimpan di lokernya.
+
+“Sendokmu ada di kotakku, Num. Nanti pas makan tak balikin.”
+
+“Iya.”
+
+Bu Rini membawakan lembar pekerjaan untuk hari itu. Di meja sebelah, seorang perempuan mengucapkan belasungkawa. Yang lain hanya mengangguk, memberi jalan ketika aku hendak mengambil tumpukan kain. Mesin di deretan depan lebih dahulu dinyalakan.
+
+Trrrrr...
+
+Kakiku mulai terbiasa lagi dengan tekanan pedal. Selesai menyambung satu sisi bahu kemeja, kutarik kain dari bawah sepatu mesin. Ujung sambungannya ternyata masih terbuka. Benang di spul habis.
+
+“San, ada spul kosong?”
+
+Santi menyodorkan dua buah spul.
+
+“Nih. Eh, jangan yang itu, peyang.”
+
+“Lha, kok dikasihin?”
+
+Ia terkekeh sambil mengambil kembali salah satunya.
+
+Pukul dua belas kurang sedikit, kubuka percakapan dengan Arlan, seperti biasa kalau hampir waktunya istirahat. Pesan terakhir darinya masih tampak di layar ketika Santi menepuk pundakku.
+
+“Makan, Num. Mau beli es teh?”
+
+Kumasukkan ponsel ke saku.
+
+“Boleh. Enggak terlalu manis ya, San.”
+
+Saat berjalan menuju kantin, seorang anak dari bagian potong menyusul kami.
+
+“Num, kata Bu Rini nanti kamu disuruh bikin sampel lagi. Nunggu garapan yang ini selesai.”
+
+“Model apa?” tanyaku.
+
+“Kemeja, yang ada mansetnya.” Ia menunjuk ujung lengan bajunya sendiri. Sampai di depan kantin kami masih membicarakan ukurannya.
+
+Sepulang kerja, aku kembali ke rumah Ibuk. Sabtu pun begitu. Rangga datang membawa kantong berisi baju-bajuku yang sudah kering. Katanya besok ia mau membantu Pak Sugeng di bengkel.
+
+Kerah seragamku terlipat ke dalam. Belum selesai kurapikan ketika Rangga memanggil dari dapur.
+
+“Kak, boleh bawa nasi pulang enggak?”
+
+“Tanya Ibuk.”
+
+Dari dapur terdengar Ibuk menyuruhnya mengambil rantang. Ketika aku keluar, Rangga sudah menyiapkan rantang dan sedang menambahkan kerupuk ke dalam kantong plastik.
+
+***
+
+Menjelang istirahat Senin, seorang pekerja gudang datang menyampaikan pesan Pak Tohir. Ada telepon untukku di pos satpam. Aku menyangka ada kabar dari rumah. Kuambil ponsel sebelum bergegas keluar. Tidak ada panggilan dari Ibuk.
+
+Di depan pos, seorang sopir truk pengangkut gulungan kain masih menunggu sambil memegang surat jalan. Pak Tohir menutupi corong telepon dengan telapak tangan.
+
+“Mbak pernah ngasih nomor pos ke orang lain? Dari tadi dia nyari Mbak terus.”
+
+“Enggak pernah, Pak.”
+
+Sopir tadi mengetuk kaca. “Pak, saya masuk apa nunggu dulu?”
+
+Pak Tohir menyodorkan gagang telepon kepadaku, lalu keluar untuk mengurus truk.
+
+“Mbak Hanum?”
+
+“Iya. Dengan siapa?”
+
+Orang itu menyebut nama penyedia pinjaman, lalu membacakan nama lengkapku. Belum selesai ia menyebut Cantika, aku sudah menyelanya.
+
+“Saya udah kirim pengaduan. Saya enggak pernah ngajuin pinjaman itu, Pak.”
+
+Dua penjahit lewat di dekat pintu pos. Salah satunya menoleh sewaktu aku bilang begitu. Astaga. Nanti di tempat jahit pasti ada ceritanya sendiri. Kuturunkan suaraku.
+
+“Tapi ini atas nama Ibu sendiri. Sudah lewat tanggal jatuh tempo.”
+
+“Saya tahu. Makanya saya kirim pengaduan.”
+
+Ia mengulangi nominal tagihan yang dulu kulihat di email.
+
+“Kalau Ibu belum bisa menyelesaikan, saya perlu bicara dengan atasan Ibu.”
+
+“Buat apa?”
+
+“Bisa minta disambungkan?”
+
+Di balik kaca, kulihat sopir menyodorkan surat jalannya kepada Pak Tohir. Sejak kapan penagih itu tahu nomor pabrik?
+
+“Urusannya sama saya, Pak. Bukan sama pabrik.”
+
+Ia masih berbicara ketika aku meletakkan gagang telepon.
+
+Pak Tohir baru masuk lagi.
+
+“Siapa itu, Mbak? Tadi sopir sampai dua kali turun, lho, gara-gara saya masih pegang telepon.”
+
+“Dia tahu nomor sini dari mana, ya, Pak?”
+
+Pak Tohir menggeleng.
+
+“Kalau dia nelpon lagi, jangan langsung disambung ya, Pak. Tolong catetin nomor sama jamnya.”
+
+Pak Tohir memeriksa layar telepon, kemudian mengambil bekas surat jalan. Di baliknya ia mencatat nomor, jam telepon, dan apa yang diminta orang itu ketika menelepon pos.
+
+“Nih, Mbak. Saya catet yang saya denger sendiri, ya.”
+
+Kukira beliau akan bertanya soal pinjaman itu. Ternyata kertas itu langsung disodorkannya kepadaku. Kuselipkan di balik kartu pegawai. Sesampainya di tempat jahit, Santi sedang mengangkat baki potongan kain. Aku ikut memegangi ujungnya.
+
+“Ada apa, Num?”
+
+“Orang nelpon ke pos, San. Nyari aku.”
+
+“Orang bengkel?”
+
+“Bukan.”
+
+Bel istirahat berbunyi. Penjahit yang tadi menoleh sudah berdiri dekat pintu, menunggu temannya. “Makan dulu, yuk, San.”
+
+Sambil menunggu pesanan, kukirim pesan kepada Rangga. Aku minta ia menelepon sepulang sekolah. Di bawahnya kutulis, *Orang yang nagih itu tadi nelpon ke pabrik.*
+
+Rangga baru menelepon menjelang aku pulang. “Kok bisa tahu nomor pabrik, Kak?” Ia bilang pengaduan kami masih diperiksa. Aku memintanya mengecek email lagi nanti.
+
+***
+
+Sepulang kerja, kudapati Bu Mirna duduk di lantai dapur bersama ibu-ibu tetangga. Telur rebus sudah dibagi ke dalam beberapa kotak nasi. Beliau menunjuk deretan kotak di dekat gelas.
+
+“Sing iki wis piro, Bu?”
+
+“Wolu,” jawab salah seorang ibu sambil menggeser delapan kotak itu ke hadapan Bu Mirna.
+
+Ibuk memanggil Bu Mirna dari dekat kompor. Aku ikut menghampiri wajan. Bu Mirna menyodorkan sendok kepadaku.
+
+“Kurang asin enggak, Mbak?”
+
+“Udah pas, Bu,” kataku setelah mencicipinya.
+
+“Lho, kata ibu-ibu tadi kurang.”
+
+“Coba aduk dulu, Mir. Tadi bumbunya belum rata,” sahut Ibuk.
+
+Bu Mirna mengaduk oseng buncis dengan sutil, lalu mencicipinya lagi. “Oh, iya.”
+
+Ketika aku kembali duduk, Tiara datang membawa setumpuk karton kotak nasi. Ia duduk di sebelahku. Kami mulai menekuk karton-karton itu mengikuti garis lipatannya.
+
+“Mbak, waktu Mas Arlan dimakamkan aku ke sini sama Bapak, lho.”
+
+“Lho, kamu datang, Ti?”
+
+Ia mengangguk.
+
+“Kamu di mana? Aku enggak lihat.”
+
+“Aku nunggu di dekat pagar. Mau nyamperin Mbak, tapi Mbak lagi sama Ibuk. Enggak enak aja.”
+
+“Oh.” Salah satu sudut kotak yang sedang kubentuk malah melengkung ke dalam. Tiara membantu membenahi lipatannya.
+
+“Kamu udah makan?”
+
+“Belum.”
+
+“Ambil dulu sana.”
+
+“Nanti aja, bareng Mbak.”
+
+Bu Mirna, yang sudah kembali duduk bersama ibu-ibu, bertanya kepada Tiara apakah Bapak sudah menghubungi orang terop.
+
+“Udah, Ma. Katanya masih bisa ganti jadwal.”
+
+Bu Mirna mengangguk, lalu menoleh kepadaku.
+
+“Mbak, tanggal enam belas itu diundur dulu, ya. Ini aja baru tujuh hari. Orang terop udah saya kabari supaya jangan pasang dulu.”
+
+“Iya, Bu.”
+
+“Yang masak juga belum saya kasih tanggal baru. Nanti kita cari waktu buat ngomong lagi.”
+
+Tiara menyelipkan satu kotak ke barisan terakhir.
+
+“Nanti sebelum nyari tanggal lagi, tanya aku dulu ya, Ma.”
+
+Bu Mirna baru hendak menjawab ketika seorang tetangga datang membawa baskom berisi sendok. Tiara bergeser memberi tempat. Kami kembali menghitung kotak.
+
+Malamnya, bacaan tahlil terdengar sampai ke jalan. Pak Burhan duduk bersama beberapa tetangga di teras. Seusai doa, ketika kami mulai mengumpulkan gelas kosong, Tiara menarik ujung lenganku.
+
+“Mbak, kapan-kapan main ke rumah, ya. Kalau enggak sibuk.”
+
+Aku mengangguk. Gelas yang ditaruh Tiara di nampanku menyenggol gelas lain.
+
+Ting.
+
+Di belakang kami seorang ibu meminta plastik buat membawa makanan. Tiara berlari kecil ke dapur.
+
+***
+
+Selasa sore aku pulang membawa dua bungkus nasi pecel. Tikar-tikar di ruang depan sudah digulung. Setelah menaruh makanan di meja, aku menyusul Bu Rahmi ke teras.
+
+Bu Rahmi sedang mengumpulkan sisa gelas kaca ke dalam kardus.
+
+“Udah selesai semua, Buk?”
+
+“Iya. Pak RT tadi ngambil kursinya. Tinggal gelas ini, besok anak-anak musala yang ngambil.”
+
+Sehabis makan kami mencuci piring. Selepas salat magrib, seperti malam-malam sebelumnya, kuraih kerudung dari sandaran kursi.
+
+“Lho, mau ke mana, Num?”
+
+“Enggak, Buk. Kebiasaan.”
+
+Kerudung itu kulipat kembali.
+
+Bu Rahmi menyalakan televisi. Seorang pembawa acara tertawa, disusul tepuk tangan penonton. Ibuk mengecilkan volumenya.
+
+Kami duduk sampai acara berganti. Sesekali Ibuk bertanya apakah aku mengenal pemain sinetron yang muncul. Aku tidak tahu namanya, tapi pernah melihatnya di acara lain.
+
+Sebuah motor melambat di depan rumah. Aku menoleh ke pintu, tetapi suara mesinnya menjauh lagi.
+
+Lewat beberapa iklan Ibuk beranjak ke dapur. Aku menyusul dan melihat semangkuk kecil nasi di dekat penanak.
+
+“Lho, Ibuk masih lapar?”
+
+“Enggak.” Beliau memegang mangkuk itu sebentar. “Besok aja buat sarapan.”
+
+Aku menutup mangkuk itu dengan piring kecil. Ibuk membawa botol air minum ke kamar.
+
+Lama setelah lampu kamar padam, aku masih mencari posisi yang enak untuk berbaring. Kubalik bantal supaya pipiku menempel pada sisi yang lebih dingin. Kukira Ibuk sudah tidur.
+
+“Buk?”
+
+“Hm?”
+
+“Aku buka jendelanya dikit ya. Panas.”
+
+“Bukain aja.”
+
+Gorden bergerak pelan setelah jendela terbuka. Aku kembali berbaring.
+
+Beberapa saat kemudian Ibuk bertanya, “Besok Rangga makan apa, Num?”
+
+“Paling beli lauk, Buk. Kemarin dia masak telur sendiri.”
+
+“Besok habis kerja pulang rumahmu dulu, Nduk. Baju-bajumu masih banyak di sini?”
+
+“Enggak banyak.”
+
+“Lha, udah lebih dari seminggu kamu di sini. Kasihan adikmu.”
+
+“Besok aku masih tidur sini aja, Buk. Lusa baru pulang.”
+
+Lama baru kudengar jawabannya. “Ya wes.”
+
+Rabu malam aku dan Ibuk duduk melipat pakaian di ujung ranjang. Beliau menyelipkan dua bungkus teh ke dalam kantong bajuku.
+
+“Yang ini buat Rangga. Kemarin dia nyarinya yang enggak wangi.”
+
+“Lho, dia bilang gitu?”
+
+“Iya. Katanya yang wangi kayak minum bunga.”
+
+Aku tertawa. Ibuk ikut tersenyum, lalu mengingatkanku tentang kerudung di belakang pintu kamar mandi.
+
+“Jangan ketinggalan itu. Kalau mau mampir, telpon dulu, ya. Biar Ibuk masak sekalian.”
+
+“Iya, Buk.”
+
+***
+
+Kamis pagi kubawa pakaian pulang sebelum berangkat kerja. Di meja dekat kompor ada sepiring nasi goreng Rangga. Kuambil sesendok.
+
+Asin.
+
+Masih kuambil sesuap lagi sebelum berangkat.
+
+Menjelang sore, Bu Rini menghampiri mejaku. Aku hendak menghentikan mesin, tetapi beliau menunjuk bagian bahu yang belum selesai dijahit.
+
+“Terusin dulu, Num.”
+
+Ia menarik kursi dari meja yang kosong, lalu duduk mendekat. Ketika bunyi mesin di sebelah kami mereda, beliau berkata, “Num, tadi ada yang nelpon lagi ke pos.”
+
+Kulepas injakan pedal.
+
+“Orang yang kemarin, Bu?”
+
+“He-em. Tadi saya yang ngomong sama dia.”
+
+“Kamu sudah cerita ke Pak Tohir kalau itu bukan pinjamanmu, ya?”
+
+“Iya, Bu.”
+
+“Dia nanyain alamat rumahmu juga. Saya enggak kasih. Udah pernah ada yang nyari kamu ke rumah soal pinjaman itu?”
+
+“Belum, Bu. Kalau saya pulang sore, adik saya kadang udah di rumah sendirian.”
+
+“Saya udah bilang ke pos supaya jangan langsung disambungin. Tapi nomor kantor ini siapa aja bisa dapet, Num. Kamu pulangnya sendiri?”
+
+Aku mengangguk.
+
+“Kalau ada yang nyari ke rumah, kamu bilang ke saya, ya. Jangan cuma dipendem.”
+
+Setelah Bu Rini pergi, kuperiksa sambungan bahu sebelum meneruskan jahitan. Ada lipatan kecil yang ikut terjahit. Kubongkar bagian itu.
+
+Saat sif berakhir, Santi menyusulku di dekat pintu keluar. Hari itu ia tidak membawa motor. Katanya mau nyegat angkot di depan.
+
+“Bareng dulu, San.”
+
+Aku mengikutinya melintasi halaman. Baru saja kami melewati gerbang ketika tanganku meraba saku tas. Kunci motorku masih ada di situ.
+
+“Eh, motorku!”
+
+Santi mengangkat kedua alisnya. “Lha, motormu mau ikut jalan kaki?”
+
+“Mbok ya dari tadi bilang, San.”
+
+“Lha, kukira mau beli sesuatu dulu!”
+
+Kami berbalik. Di parkiran, seorang penjahit bagian obras sedang mencari karcis yang katanya jatuh ke sela jok. Ia mengangkat joknya dan minta tolong diterangi. Kuarahkan senter ponsel ke bawah jok.
+
+Dari samping motor itu warung di seberang jalan masih kelihatan. Seorang lelaki berhenti di depannya. Tiap kali tangannya bergerak ke saku celana, mataku ikut ke sana. Sorot senter di tanganku rupanya ikut bergeser. Pemilik warung menyodorkan sebungkus rokok kepada lelaki itu.
+
+“Ketemu, Num!”
+
+Saat menoleh, kulihat karcis di tangan Santi. Kumatikan senter ponselku.
+
+Santi kembali berjalan ke gerbang. Aku menyalakan motor dan berangkat.
+
+Di depan pagar rumah, aku teringat pertanyaan Bu Rini tadi. Biasanya aku membiarkan kunci motor menempel ketika turun untuk membuka pagar. Kali ini kucabut dulu.
+
+Kupanggil Rangga begitu masuk. Ia menyahut dari kamar. Kudapati dia sedang menarik garis dengan penggaris segitiga.
+
+“Ga, kamu udah bales pengaduan yang kemarin?”
+
+Ia membuka email di ponselnya. Di bagian bawah balasan pengaduan kami ada permintaan bukti pencairan tanggal 26 Maret.
+
+“Lho, kok Kakak kelewatan yang ini? Kapan masuknya?”
+
+“Udah beberapa hari, Kak. Aku lagi ngumpulin buktinya.”
+
+“Terus kenapa enggak bilang?”
+
+“Mau aku kirim sekalian kalau udah lengkap, Kak. Bukti-buktinya aja belum sempet aku print.”
+
+“Lha, tadi mereka nelpon lagi ke pabrik! Sekarang sampai Bu Rini tahu urusan kita, Ga!”
+
+Satu garis di kertasnya masih separuh. Siku Rangga menyenggol tanganku yang bertumpu di dekat kertas ketika ia hendak menggeser penggaris.
+
+“Sampai Bu Rini, Kak?”
+
+“Iya! Kamu enak, tinggal bilang nanti kalau udah beres. Kalau Kakak ditanya duluan, mesti jawab apa?”
+
+Rangga menyingkirkan penggarisnya. “Ya nanti aku kabarin, Kak. Tadi mereka bilang apa sama Bu Rini?”
+
+Aku duduk di sebelahnya, lalu kuceritakan soal dua telepon ke pos. Soal lelaki di warung tadi tak kuceritakan. Bisa jadi dia memang cuma membeli rokok.
+
+“Belum beres pun bilang, Ga. Jangan nunggu Kakak nanya dulu.”
+
+Rangga memperlihatkan balasan yang belum dikirimnya. Ia sudah melampirkan tangkapan layar percakapan dengan Bu Mirna.
+
+“Ini kan cuma pesan Bu Mirna kalau enam juta udah beliau terima. Kamu bilang yang enam juta itu termasuk uang gadai, kan? Mereka minta bukti kalau pinjaman dua juta itu memang dicairkan, Ga.”
+
+Kuminta Rangga melengkapi berkasnya dan tetap memakai nomor pengaduan yang sama.
+
+Brrt. Brrt.
+
+Ibuk menelepon.
+
+“Num, teh buat Rangga udah dibawa?”
+
+“Udah, Buk.”
+
+“Nah, kirain masih di atas meja. Tadi aku nemu satu lagi.”
+
+Kami sempat membicarakan nasi dan jadwal kerjaku besok. Ketika telepon kututup, Rangga sedang menyalin nomor pengaduan ke secarik kertas. Ia menggores-goreskan ujung pulpennya di sudut kertas.
+
+“Pulpenmu macet, Ga?”
+
+“Iya.”
+
+Kusodorkan pulpen dari tas. Rangga membuka tutupnya yang berwarna hijau dan meletakkannya di sebelah kiriku sebelum melanjutkan tulisan.
+
+Arlan juga biasa meletakkannya di situ.
+
+Aku masih marah. Kubiarkan Rangga menyelesaikan tulisannya.
+
+***
+
+Sabtu sore aku datang ke rumah Tiara. Bu Mirna membawa map berisi nota ke ruang tamu. Rangga sudah ada di sana. Pak Burhan sedang membicarakan hari pesta dengan Mbah Karto, yang memegang kalender bulan April. Tanggal enam belas dilingkari tinta merah.
+
+“Besok enggak jadi, ya, Mbak,” kata Bu Mirna. “Udah saya kabarin orang-orang. Panjer terop yang sebelas juta itu masih bisa dipakai asal dapet jadwal pengganti. Yang empat juta buat beras sama bahan kering itu nanti saya tanyain dulu.”
+
+Kuminta Bu Mirna menyimpan nota-notanya. Pak Burhan menanyakan hari yang mungkin dipakai untuk resepsi sesudah seratus harinya Arlan. Sebelum Mbah Karto sempat menjawab, ponsel Pak Burhan berdering. Di sebelahku Tiara menjulurkan leher untuk melihat kalender.
+
+“Pak, jangan langsung ditentuin dulu, to.”
+
+Pak Burhan sedang berbicara di telepon. Beliau menutupi bagian bawah ponselnya dengan telapak tangan. “Sebentar, Nduk.”
+
+Mbah Karto bergeser dan menepuk tempat kosong di sebelahnya. Tiara pindah duduk ke sana, ikut menahan tepi kalender. Pak Burhan akhirnya menutup sambungan telepon.
+
+“Kalau akadnya gimana, Pak?” tanya Tiara.
+
+Bu Mirna menyela, “Surat-suratnya aja belum lengkap, Nduk. Itu masih harus diurus.”
+
+“Lha, kalau aku akad sebelum ujian selesai, sekolahku gimana?”
+
+“Lha, ujianmu yang terakhir kapan, Nduk?” tanya Pak Burhan.
+
+Pak Burhan sudah memegang pulpen. Kalender masih dipegang Mbah Karto. Tanggal yang disebutkan Tiara malah ditulisnya di kuku jempol. Bu Mirna tertawa kecil, lalu menyodorkan secarik kertas agar ia memindahkan catatan sebelum terhapus.
+
+“Pak, kalau wali kelasku minta orang tua datang, aku pengin Bapak yang anter.”
+
+“Lha, Mama biasanya—”
+
+“Aku yang ngomong nanti, Pak. Bapak temenin aku aja.”
+
+“Ya, nanti Bapak anter. Kamu kabari kalau udah tahu jamnya.”
+
+Selepas Mbah Karto pamit, Tiara mengajakku ke belakang. Ia sudah menyiapkan dua bilah papan untuk alas karung beras yang paling kecil supaya karung tidak langsung menyentuh tegel.
+
+Waktu Tiara mengangkat salah satu papan, pecahan kulit telur cicak terguling ke kolong rak. “Mbak, lihat nih!” Aku menunduk mengikuti arah telunjuknya. Tiara ikut mendekat.
+
+Kepala kami beradu.
+
+“Aduh, Mbak! Sakit, ih!” Tiara mengusap dahinya sambil tertawa.
+
+“Ga, sapuin sini dulu!” seru Tiara. Rangga datang membawa sapu. Ketika ia menyapu kolong rak, sebatang pensil alis ikut terseret keluar. Tiara cepat-cepat mengambilnya.
+
+“Lha, ini toh! Dari kemarin aku yang dituduh minjem tanpa bilang! Nih, Ga, kasih Mama sendiri.”
+
+Rangga menerima pensil itu dan berjalan ke ruang depan.
+
+“Bu! Kata Tiara ini punya Ibu.”
+
+“Lho, hitam! Punya Mama itu cokelat!”
+
+Tiara membekap mulut. Bahunya berguncang sampai ia mesti berpegangan pada ujung rak.
+
+Rangga kembali membawa pengki. “Lha, punya siapa, terus?”
+
+“Embuh, Ga!”
+
+Tawa Tiara belum habis ketika kami menggeser kedua papan ke pojok yang sudah disapu. Rangga membantu mengangkat karung ke atasnya.
+
+Dari depan Pak Burhan memanggil, “Ga, nanti kalau udah selesai, lihat pintu lemari Bapak lagi ya. Masih susah nutupnya.”
+
+“Iya, Pak.”
+
+“Lemari yang mana, Ti?”
+
+“Pintu lemari di kamar Bapak, Mbak. Yang penyok waktu Mbak dateng malem itu, lho. Udah dibenerin Ga, tapi kalau mau nutup mesti diangkat dulu.”
+
+Bruaak! Aku masih ingat bunyi dari balik pintu kamar Bapak malam itu.
+
+Setelah Rangga pergi menyusul Pak Burhan ke depan, Tiara menyapu sisa debu ke pengki. “Mbak, kalau pestanya sesudah seratus hari, perutku udah gede, ya?”
+
+Aku hampir bilang enggak apa-apa. “Kamu lagi mikirin baju, Ti?”
+
+“Bukan cuma baju. Kalau akadnya duluan, terus pestanya belakangan, orang-orang yang dateng tahu enggak kapan aku nikah, Mbak?”
+
+Belum sempat kujawab, Tiara melanjutkan.
+
+“Di sekolah aja udah ada yang ngitung-ngitung bulannya, Mbak. Dikiranya kalau aku enggak denger, aku enggak bisa lihat jarinya.”
+
+“Kamu pengin Bapakmu tahu soal itu juga, Ti?”
+
+“Iya. Aku pengin Bapak denger sendiri nanti omongan orang sekolah. Capek, Mbak, kalau pulang mesti cerita dari awal lagi.”
+
+Tiara menyerahkan pengki kepadaku. Baru kulihat satu kuku di tangan kirinya dicat hijau muda, yang lain masih polos. Katanya waktu itu cuma nyobain kuteks temannya. Untuk menghapus satu kuku itu saja, ternyata ia mesti membeli cairannya sebotol.
+
+Sebelum pulang, kulihat kalender yang sudah ditaruh di atas meja. Besok mestinya sudah ada hajatan. Lingkaran merah pada angka enam belas sudah disilang dengan pulpen hitam.
+
+***
+
+Minggu sore, Bu Rahmi menelepon ketika aku sedang mengangkat jemuran. Ponsel kutaruh di bangku, di sebelah tumpukan pakaian, dengan pengeras suara menyala.
+
+“Buk, suaranya kok kecil?”
+
+“Sebentar, lagi makan. HP-nya tak taruh di meja.”
+
+“Num, tadi Bayu sama keluarganya ke sini.”
+
+“Lho, udah bisa pulang, Buk?”
+
+“Iya, tadi mampir. Ibuk dibawain makanan. Kalau kamu ke sini nanti tak sisain.”
+
+“Jangan disimpen lama-lama, Buk. Aku besok kerja.”
+
+“Ya udah. Besok aja sekalian pulang kerja.”
+
+Kulepas penjepit pada ujung baju Rangga. Ibuk masih bercerita tentang lauk yang dibawakan tadi.
+
+Setelah sambungan terputus, aku masuk untuk menaruh pakaian dan menyiapkan nasi.
+
+Di meja, Rangga sudah menyiapkan berkas yang hendak dilampirkannya sebagai bukti pencairan pinjaman. Kutanya kapan ia mau mengirimnya.
+
+“Nanti Kakak lihat dulu, ya?”
+
+“Iya. Habis makan.”
+
+***
+
+Jumat sore tanggal dua puluh satu, Rangga mengirim salinan email dengan nomor pengaduan yang sama. Belum ada jawaban mengenai telepon ke pabrik. Pesan berikutnya menyebutkan bahwa ia baru mampir ke warung Mak.
+
+Menurut kabar dari Rangga, orang yang memegang cincinku bersedia datang sebelum tanggal dua puluh lima.
+
+Sambil menunggu Rangga pulang, aku membuka laci kamar. Surat gadai masih berada di sebelah amplop putih dari Arlan. Keduanya kukeluarkan. Amplop itu belum pernah kubuka lagi sejak Arlan menyerahkannya kepadaku. Aku teringat Pak Sugeng yang berpesan soal gaji waktu tahlilan pertama. Aku belum sempat membicarakannya dengan beliau.
+
+Di balik lipatan surat tertera angka empat juta enam ratus ribu. Di bawahnya tanggal dua puluh lima April.
+
+Pagar berderit. Aku membawa surat itu ke ruang tengah. Rangga masuk dengan helm masih di kepala.
+
+“Besok bisa ketemu, Kak.”
+
+“Orangnya sendiri?”
+
+“Iya. Mak bilang kamu mesti bawa surat aslinya.”
+
+Aku mengangguk. Ia melangkah hendak memasukkan helm ke kamar.
+
+“Ga.”
+
+“Hm?”
+
+“Besok kamu yang ngomong sama orangnya, ya, Ga. Kakak ikut.”
+
+Rangga berhenti di depan pintu kamarnya.
+
+“Iya, Kak.”
+        `
+      },
       { title: "Kamar Dekat Santi", content: "", status: "on-going", locked: true },
       { title: "Coba Panggil", content: "", status: "on-going", locked: true },
       { title: "Seratus Hari", content: "", status: "on-going", locked: true },
@@ -12400,7 +13069,16 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       try { return JSON.parse(readStorage(key)); }
       catch { return null; }
     };
-    const canRead = (index) => Number.isInteger(index) && !!chapters[index] && !chapters[index].locked;
+    // This gate is for the UI only: draft text is included in the public HTML.
+    const draftPasswordHash = '91b4d142823f7d20c5f08df69122de43f35f057a988d9619f6d3138485c9a203';
+    const draftSessionKey = `garam-hambar:draft:${draftPasswordHash}`;
+    let draftAccess = false;
+    try { draftAccess = sessionStorage.getItem(draftSessionKey) === 'open'; }
+    catch { /* Access still works for the current page. */ }
+    const isDraft = (index) => chapters[index]?.status === 'draft' && !!chapters[index].content;
+    const isPublished = (index) => Number.isInteger(index) && !!chapters[index] && !chapters[index].locked && !isDraft(index);
+    const canOpen = (index) => isPublished(index) || isDraft(index);
+    const canRead = (index) => isPublished(index) || (isDraft(index) && draftAccess);
     const chapterHash = (index) => `#bab-${index + 1}`;
     const tocHash = '#daftar-isi';
     const positionKey = 'garam-hambar:position';
@@ -12410,7 +13088,7 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
     let readingPosition = canRead(previousPosition?.chapter) ? previousPosition
       : canRead(legacyChapter) ? { chapter: legacyChapter } : null;
     const savedStatus = readData(statusKey);
-    const published = chapters.flatMap((_, index) => canRead(index) ? [index] : []);
+    const published = chapters.flatMap((_, index) => isPublished(index) ? [index] : []);
     const readChapters = new Set(savedStatus?.read ?? []);
     const newChapters = new Set(savedStatus?.new ?? []);
     if (Array.isArray(savedStatus?.published)) {
@@ -12527,16 +13205,17 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
 
     const renderTOC = () => {
       $('#tocList').innerHTML = chapters.map((ch, i) => {
-        const isNew = !ch.locked && newChapters.has(i);
-        const badge = ch.locked ? 'On Going' : isNew ? 'Baru'
+        const draft = isDraft(i);
+        const isNew = isPublished(i) && newChapters.has(i);
+        const badge = draft ? 'Draft' : ch.locked ? 'On Going' : isNew ? 'Baru'
           : readChapters.has(i) ? 'Sudah dibaca' : 'Baca →';
         const item = `
           <span class="toc-left">
             <span class="toc-num">Bab ${i + 1}</span>
             <span class="toc-title">${escapeHTML(ch.title)}</span>
           </span>
-          <span class="toc-badge${isNew ? ' new' : ''}">${badge}</span>`;
-        return ch.locked
+          <span class="toc-badge${draft ? ' draft' : isNew ? ' new' : ''}">${badge}</span>`;
+        return !canOpen(i)
           ? `<li><span class="toc-entry locked">${item}</span></li>`
           : `<li><a class="toc-entry" href="${chapterHash(i)}">${item}</a></li>`;
       }).join('');
@@ -12557,6 +13236,7 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       document.title = `Bab ${state.currentChapter + 1}: ${ch.title} — ${novelMeta.title}`;
       $('#topbarTitle').textContent = `Bab ${state.currentChapter + 1} — ${novelMeta.title}`;
       $('#chapterNum').textContent = `Bab ${state.currentChapter + 1}`;
+      $('#readerDraftLabel').classList.toggle('hidden', !isDraft(state.currentChapter));
       $('#chapterTitle').textContent = ch.title;
       $('#readerContent').innerHTML = parseContent(ch.content);
       $('#readerActionStatus').textContent = '';
@@ -12567,8 +13247,8 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       const nextIdx = state.currentChapter < chapters.length - 1
         ? state.currentChapter + 1 : null;
 
-      const prevValid = prevIdx !== null && !chapters[prevIdx].locked;
-      const nextValid = nextIdx !== null && !chapters[nextIdx].locked;
+      const prevValid = canOpen(prevIdx);
+      const nextValid = canOpen(nextIdx);
 
       $('#chapterNav').innerHTML = `
         ${prevValid
@@ -12585,6 +13265,7 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       $('#coverView').classList.toggle('hidden', state.view !== 'cover');
       $('#tocView').classList.toggle('hidden', state.view !== 'toc');
       $('#readerView').classList.toggle('hidden', state.view !== 'reader');
+      $('#draftView').classList.toggle('hidden', state.view !== 'draft');
 
       $('#backToCoverBtn').classList.toggle('hidden', state.view === 'cover');
       $('#autoScrollBtn').classList.toggle('hidden', state.view !== 'reader');
@@ -12605,6 +13286,12 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
         $('#topbarTitle').textContent = `${novelMeta.title} — ${novelMeta.author}`;
         document.title = `${novelMeta.title} — ${novelMeta.author}`;
         stopAutoScroll();
+      }
+      if (state.view === 'draft') {
+        $('#draftTitle').textContent = `Draft · Bab ${state.currentChapter + 1}: ${chapters[state.currentChapter].title}`;
+        $('#draftForm').reset();
+        $('#draftPassword').removeAttribute('aria-invalid');
+        $('#draftError').textContent = '';
       }
     };
 
@@ -12654,6 +13341,9 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       if (canRead(index)) {
         state.currentChapter = index;
         state.view = 'reader';
+      } else if (isDraft(index)) {
+        state.currentChapter = index;
+        state.view = 'draft';
       } else {
         if (hash !== tocHash) tocReturnHash = '';
         state.view = hash === tocHash || match ? 'toc' : 'cover';
@@ -12666,6 +13356,7 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
         updateProgress();
       } else {
         scrollTo({ top: 0, behavior: 'instant' });
+        if (state.view === 'draft') $('#draftPassword').focus({ preventScroll: true });
       }
     };
 
@@ -12823,6 +13514,32 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       });
       addEventListener('hashchange', () => showRoute());
 
+      $('#draftForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const input = $('#draftPassword');
+        const error = $('#draftError');
+        const requestedChapter = location.hash;
+        if (!globalThis.crypto?.subtle) {
+          error.textContent = 'Buka situs lewat HTTPS untuk memasukkan password.';
+          return;
+        }
+        const password = new TextEncoder().encode(input.value.trim());
+        const digest = await crypto.subtle.digest('SHA-256', password);
+        if (state.view !== 'draft' || location.hash !== requestedChapter) return;
+        const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+        if (hex !== draftPasswordHash) {
+          input.setAttribute('aria-invalid', 'true');
+          error.textContent = 'Password salah. Coba lagi.';
+          input.select();
+          return;
+        }
+        draftAccess = true;
+        try { sessionStorage.setItem(draftSessionKey, 'open'); }
+        catch { /* Access still works for the current page. */ }
+        input.value = '';
+        showRoute();
+      });
+
       $('#markReadBtn').onclick = () => {
         if (!readChapters.delete(state.currentChapter)) readChapters.add(state.currentChapter);
         saveChapterStatus();
@@ -12920,11 +13637,9 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
           toggleAutoScroll();
         }
         if (state.view === 'reader' && !$('#settingsPanel').classList.contains('open')) {
-          if (e.key === 'ArrowLeft' && state.currentChapter > 0 && !chapters[state.currentChapter - 1].locked) {
+          if (e.key === 'ArrowLeft' && canOpen(state.currentChapter - 1)) {
             navigate(chapterHash(state.currentChapter - 1));
-          } else if (e.key === 'ArrowRight'
-            && state.currentChapter < chapters.length - 1
-            && !chapters[state.currentChapter + 1].locked) {
+          } else if (e.key === 'ArrowRight' && canOpen(state.currentChapter + 1)) {
             navigate(chapterHash(state.currentChapter + 1));
           }
         }
