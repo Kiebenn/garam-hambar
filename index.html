@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f1e8">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/garam-hambar-192.png">
   <title>Garam Hambar — Jacky Soe</title>
   <meta name="description" content="Garam Hambar — novel karya Jacky Soe. Sebuah kisah tentang rasa yang hilang dan usaha untuk menemukannya kembali.">
   <style>
@@ -205,7 +208,7 @@
     .toc-header h2 { font-size: 1.45rem; font-weight: 400; }
     .toc-list { list-style: none; }
     .toc-list li { border-bottom: 1px solid var(--border); }
-    .toc-list a {
+    .toc-entry {
       display: flex; justify-content: space-between; align-items: center;
       padding: .95rem 0; color: var(--ink); text-decoration: none;
       font-family: var(--sans); font-size: .9rem;
@@ -213,7 +216,7 @@
     }
     .toc-list a:hover { color: var(--accent); }
     .toc-list .locked {
-      opacity: .5; pointer-events: none;
+      color: var(--ink-soft);
     }
     .toc-left { display: flex; align-items: baseline; gap: .75rem; min-width: 0; }
     .toc-num {
@@ -221,13 +224,38 @@
       white-space: nowrap; flex-shrink: 0;
     }
     .toc-title {
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      overflow-wrap: anywhere;
     }
     .toc-badge {
       font-size: .7rem; color: var(--ink-muted);
       border: 1px solid var(--border); border-radius: 99px;
       padding: .1rem .5rem; flex-shrink: 0;
     }
+    .toc-badge.new { color: var(--ink); background: var(--bg-elevated); }
+    .reader-actions, .feedback, .install-help, .update-notice {
+      font-family: var(--sans);
+      font-size: .82rem;
+      color: var(--ink-soft);
+    }
+    .reader-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: 2rem; }
+    .feedback { text-align: center; padding: 0 1rem 2rem; overflow-wrap: anywhere; }
+    .feedback a { color: inherit; }
+    .install-help { margin-top: 1rem; }
+    .install-help summary { cursor: pointer; }
+    .install-help p { margin-top: .4rem; }
+    @media (display-mode: standalone) {
+      .install-help { display: none; }
+    }
+    .update-notice {
+      position: fixed; z-index: 150;
+      left: 50%; bottom: max(1rem, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: max-content; max-width: calc(100% - 2rem);
+      display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+      padding: .65rem .8rem;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
     /* ===== READER ===== */
     .reader-header {
@@ -383,10 +411,10 @@
     <div class="topbar-inner">
       <div class="book-title" id="topbarTitle">Garam Hambar — Jacky Soe</div>
       <div class="topbar-actions">
-        <button class="icon-btn hidden" id="backToCoverBtn" title="Sampul">⌂</button>
-        <button class="icon-btn hidden" id="autoScrollBtn" title="Auto scroll">▶</button>
-        <button class="icon-btn" id="tocBtn" title="Daftar Isi">☰</button>
-        <button class="icon-btn" id="settingsBtn" title="Pengaturan">Aa</button>
+        <button class="icon-btn hidden" id="backToCoverBtn" title="Sampul" aria-label="Kembali ke sampul">⌂</button>
+        <button class="icon-btn hidden" id="autoScrollBtn" title="Auto scroll" aria-label="Gulir otomatis" aria-pressed="false">▶</button>
+        <button class="icon-btn" id="tocBtn" title="Daftar Isi" aria-label="Buka daftar isi" aria-controls="tocView" aria-expanded="false">☰</button>
+        <button class="icon-btn" id="settingsBtn" title="Pengaturan" aria-label="Pengaturan baca" aria-controls="settingsPanel" aria-expanded="false">Aa</button>
       </div>
     </div>
   </header>
@@ -414,6 +442,11 @@
         <button class="btn-primary" id="startReadingBtn">Mulai Membaca</button>
         <button class="btn-ghost" id="openTocFromCoverBtn">Daftar Isi</button>
       </div>
+      <details class="install-help">
+        <summary>Tambahkan ke layar utama</summary>
+        <p>Android: buka menu Chrome, lalu pilih “Tambahkan ke layar utama” atau “Instal aplikasi”.</p>
+        <p>iPhone: buka di Safari, ketuk Bagikan, lalu pilih “Tambahkan ke Layar Utama”.</p>
+      </details>
     </div>
   </section>
 
@@ -433,8 +466,23 @@
       <h1 id="chapterTitle"></h1>
     </div>
     <article class="reader-content" id="readerContent"></article>
+    <div class="reader-actions" aria-label="Aksi bab">
+      <button class="btn-ghost" id="markReadBtn" aria-pressed="false">Tandai sudah dibaca</button>
+      <button class="btn-ghost" id="copyChapterBtn">Salin tautan bab</button>
+      <span id="readerActionStatus" role="status"></span>
+    </div>
     <nav class="chapter-nav" id="chapterNav"></nav>
   </main>
+
+  <footer class="feedback">
+    <a id="feedbackLink" href="mailto:jackysoe00@gmail.com">Kirim masukan</a>
+    · <span>jackysoe00@gmail.com</span>
+  </footer>
+  <aside class="update-notice hidden" id="updateNotice" aria-label="Pembaruan situs">
+    <span role="status">Versi baru tersedia.</span>
+    <button class="btn-ghost" id="reloadReaderBtn">Muat ulang</button>
+    <button class="btn-ghost" id="dismissUpdateBtn">Nanti</button>
+  </aside>
 
   <!-- ===== SETTINGS ===== -->
   <div class="settings" id="settingsPanel">
@@ -12248,21 +12296,56 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       currentChapter: 0
     };
 
+    const readStorage = (key) => {
+      try { return localStorage.getItem(key); }
+      catch { return null; }
+    };
+    const writeStorage = (key, value) => {
+      try { localStorage.setItem(key, value); }
+      catch { /* Fitur tetap dapat digunakan selama halaman terbuka. */ }
+    };
+    const readData = (key) => {
+      try { return JSON.parse(readStorage(key)); }
+      catch { return null; }
+    };
+    const canRead = (index) => Number.isInteger(index) && !!chapters[index] && !chapters[index].locked;
+    const chapterHash = (index) => `#bab-${index + 1}`;
+    const tocHash = '#daftar-isi';
+    const positionKey = 'garam-hambar:position';
+    const statusKey = 'garam-hambar:chapter-status';
+    const previousPosition = readData(positionKey);
+    const legacyChapter = parseInt(readStorage('lastChapter'), 10);
+    let readingPosition = canRead(previousPosition?.chapter) ? previousPosition
+      : canRead(legacyChapter) ? { chapter: legacyChapter } : null;
+    const savedStatus = readData(statusKey);
+    const published = chapters.flatMap((_, index) => canRead(index) ? [index] : []);
+    const readChapters = new Set(savedStatus?.read ?? []);
+    const newChapters = new Set(savedStatus?.new ?? []);
+    if (Array.isArray(savedStatus?.published)) {
+      const known = new Set(savedStatus.published);
+      published.filter(index => !known.has(index)).forEach(index => newChapters.add(index));
+    }
+    const saveChapterStatus = () => writeStorage(statusKey, JSON.stringify({
+      published, read: [...readChapters], new: [...newChapters]
+    }));
+    let savePositionTimer;
+    let tocReturnHash = '';
+
     const settings = {
-      theme: localStorage.getItem('theme')
+      theme: readStorage('theme')
         || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
-      fontSize: parseInt(localStorage.getItem('fontSize')) || 18,
-      lineHeight: parseFloat(localStorage.getItem('lineHeight')) || 1.8,
-      maxWidth: parseInt(localStorage.getItem('maxWidth')) || 680,
-      autoScrollSpeed: parseFloat(localStorage.getItem('autoScrollSpeed')) || 1.0
+      fontSize: parseInt(readStorage('fontSize')) || 18,
+      lineHeight: parseFloat(readStorage('lineHeight')) || 1.8,
+      maxWidth: parseInt(readStorage('maxWidth')) || 680,
+      autoScrollSpeed: parseFloat(readStorage('autoScrollSpeed')) || 1.0
     };
 
     const saveSettings = () => {
-      localStorage.setItem('theme', settings.theme);
-      localStorage.setItem('fontSize', settings.fontSize);
-      localStorage.setItem('lineHeight', settings.lineHeight);
-      localStorage.setItem('maxWidth', settings.maxWidth);
-      localStorage.setItem('autoScrollSpeed', settings.autoScrollSpeed);
+      writeStorage('theme', settings.theme);
+      writeStorage('fontSize', settings.fontSize);
+      writeStorage('lineHeight', settings.lineHeight);
+      writeStorage('maxWidth', settings.maxWidth);
+      writeStorage('autoScrollSpeed', settings.autoScrollSpeed);
     };
 
     const applySettings = () => {
@@ -12345,31 +12428,26 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
 
     const renderTOC = () => {
       $('#tocList').innerHTML = chapters.map((ch, i) => {
-        const locked = ch.locked;
-        return `
-          <li>
-            <a href="#" data-idx="${i}" class="${locked ? 'locked' : ''}">
-              <span class="toc-left">
-                <span class="toc-num">Bab ${i + 1}</span>
-                <span class="toc-title">${escapeHTML(ch.title)}</span>
-              </span>
-              <span class="toc-badge">${ch.status === 'on-going' ? 'On Going' : 'Baca →'}</span>
-            </a>
-          </li>`;
+        const isNew = !ch.locked && newChapters.has(i);
+        const badge = ch.locked ? 'On Going' : isNew ? 'Baru'
+          : readChapters.has(i) ? 'Sudah dibaca' : 'Baca →';
+        const item = `
+          <span class="toc-left">
+            <span class="toc-num">Bab ${i + 1}</span>
+            <span class="toc-title">${escapeHTML(ch.title)}</span>
+          </span>
+          <span class="toc-badge${isNew ? ' new' : ''}">${badge}</span>`;
+        return ch.locked
+          ? `<li><span class="toc-entry locked">${item}</span></li>`
+          : `<li><a class="toc-entry" href="${chapterHash(i)}">${item}</a></li>`;
       }).join('');
+    };
 
-      $$('#tocList a').forEach(a => {
-        a.onclick = (e) => {
-          e.preventDefault();
-          const idx = parseInt(a.dataset.idx);
-          if (chapters[idx].locked) return;
-          state.currentChapter = idx;
-          state.view = 'reader';
-          updateView();
-          renderChapter();
-          scrollTo({ top: 0 });
-        };
-      });
+    const updateReadButton = () => {
+      const marked = readChapters.has(state.currentChapter);
+      const button = $('#markReadBtn');
+      button.textContent = marked ? 'Sudah dibaca ✓' : 'Tandai sudah dibaca';
+      button.setAttribute('aria-pressed', marked);
     };
 
     const renderChapter = () => {
@@ -12382,6 +12460,9 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       $('#chapterNum').textContent = `Bab ${state.currentChapter + 1}`;
       $('#chapterTitle').textContent = ch.title;
       $('#readerContent').innerHTML = parseContent(ch.content);
+      $('#readerActionStatus').textContent = '';
+      updateReadButton();
+      if (newChapters.delete(state.currentChapter)) saveChapterStatus();
 
       const prevIdx = state.currentChapter > 0 ? state.currentChapter - 1 : null;
       const nextIdx = state.currentChapter < chapters.length - 1
@@ -12392,31 +12473,12 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
 
       $('#chapterNav').innerHTML = `
         ${prevValid
-          ? `<a href="#" class="prev" data-idx="${prevIdx}">← Bab ${prevIdx + 1}</a>`
+          ? `<a href="${chapterHash(prevIdx)}" class="prev">← Bab ${prevIdx + 1}</a>`
           : `<span class="prev disabled">← Sebelumnya</span>`}
-        <a href="#" class="center" id="navToc">Daftar Isi</a>
+        <a href="${tocHash}" class="center" id="navToc">Daftar Isi</a>
         ${nextValid
-          ? `<a href="#" class="next" data-idx="${nextIdx}">Bab ${nextIdx + 1} →</a>`
+          ? `<a href="${chapterHash(nextIdx)}" class="next">Bab ${nextIdx + 1} →</a>`
           : `<span class="next disabled">Berikutnya →</span>`}`;
-
-      $$('#chapterNav a[data-idx]').forEach(a => {
-        a.onclick = (e) => {
-          e.preventDefault();
-          state.currentChapter = parseInt(a.dataset.idx);
-          renderChapter();
-          scrollTo({ top: 0 });
-        };
-      });
-      const tocLink = $('#navToc');
-      if (tocLink) tocLink.onclick = (e) => {
-        e.preventDefault();
-        state.view = 'toc';
-        updateView();
-        scrollTo({ top: 0 });
-      };
-
-      localStorage.setItem('lastChapter', state.currentChapter);
-      setTimeout(updateProgress, 50);
     };
 
     const updateView = () => {
@@ -12427,8 +12489,17 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       $('#backToCoverBtn').classList.toggle('hidden', state.view === 'cover');
       $('#autoScrollBtn').classList.toggle('hidden', state.view !== 'reader');
       $('#tocBtn').textContent = state.view === 'toc' ? '✕' : '☰';
+      $('#tocBtn').setAttribute('aria-label', state.view === 'toc' ? 'Tutup daftar isi' : 'Buka daftar isi');
+      $('#tocBtn').setAttribute('aria-expanded', state.view === 'toc');
       $('#progressBar').style.display = state.view === 'reader' ? 'block' : 'none';
+      $('#startReadingBtn').textContent = readingPosition
+        ? `Lanjut membaca · Bab ${readingPosition.chapter + 1}` : 'Mulai Membaca';
+      const subject = state.view === 'reader'
+        ? `Masukan Garam Hambar — Bab ${state.currentChapter + 1}: ${chapters[state.currentChapter].title}`
+        : 'Masukan Garam Hambar';
+      $('#feedbackLink').href = `mailto:jackysoe00@gmail.com?subject=${encodeURIComponent(subject)}`;
 
+      if (state.view === 'toc') renderTOC();
       if (state.view !== 'reader') {
         $('#progressBar').style.width = '0%';
         $('#topbarTitle').textContent = `${novelMeta.title} — ${novelMeta.author}`;
@@ -12445,8 +12516,76 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       $('#progressBar').style.width = pct + '%';
     };
 
+    const readingLine = () => $('.topbar').getBoundingClientRect().bottom + 12;
+    const rememberPosition = () => {
+      clearTimeout(savePositionTimer);
+      if (state.view !== 'reader') return;
+      const content = $('#readerContent');
+      const line = readingLine();
+      const index = window.scrollY > 0
+        ? Array.prototype.findIndex.call(content.children, block => block.getBoundingClientRect().bottom > line)
+        : -1;
+      readingPosition = { chapter: state.currentChapter };
+      if (index >= 0 && content.getBoundingClientRect().top <= line) {
+        const { top, height } = content.children[index].getBoundingClientRect();
+        readingPosition.block = index;
+        readingPosition.fraction = Math.max(0, (line - top) / height);
+      } else if (window.scrollY > 0) {
+        readingPosition.scrollY = window.scrollY;
+      }
+      writeStorage(positionKey, JSON.stringify(readingPosition));
+    };
+
+    const restorePosition = (position) => {
+      const block = $('#readerContent').children[position?.block];
+      let top = position?.scrollY ?? 0;
+      if (block) {
+        const rect = block.getBoundingClientRect();
+        top = window.scrollY + rect.top + rect.height * (position.fraction ?? 0) - readingLine();
+      }
+      scrollTo({ top, behavior: 'instant' });
+    };
+
+    const showRoute = (position) => {
+      rememberPosition();
+      const hash = location.hash;
+      const match = /^#bab-([1-9]\d*)$/.exec(hash);
+      const index = match ? Number(match[1]) - 1 : -1;
+      if (canRead(index)) {
+        state.currentChapter = index;
+        state.view = 'reader';
+      } else {
+        if (hash !== tocHash) tocReturnHash = '';
+        state.view = hash === tocHash || match ? 'toc' : 'cover';
+      }
+      updateView();
+      if (state.view === 'reader') {
+        renderChapter();
+        restorePosition(position?.chapter === index ? position : null);
+        rememberPosition();
+        updateProgress();
+      } else {
+        scrollTo({ top: 0, behavior: 'instant' });
+      }
+    };
+
+    const navigate = (hash, position) => {
+      if (location.hash !== hash) {
+        const url = new URL(location.href);
+        url.hash = hash;
+        history.pushState(null, '', url);
+      }
+      showRoute(position);
+    };
+
+    const openTOC = () => {
+      tocReturnHash = state.view === 'reader' ? chapterHash(state.currentChapter) : '';
+      navigate(tocHash);
+    };
+
     const closeSettings = () => {
       $('#settingsPanel').classList.remove('open');
+      $('#settingsBtn').setAttribute('aria-expanded', 'false');
     };
 
     // ===== AUTO SCROLL =====
@@ -12477,7 +12616,9 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       autoScrollLastTime = 0;
       document.documentElement.style.scrollBehavior = 'auto';
       const btn = $('#autoScrollBtn');
-      if (btn) { btn.textContent = '⏸'; btn.classList.add('active'); }
+      btn.textContent = '⏸';
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
       autoScrollRAF = requestAnimationFrame(autoScrollStep);
     };
 
@@ -12488,7 +12629,9 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       autoScrollLastTime = 0;
       document.documentElement.style.scrollBehavior = '';
       const btn = $('#autoScrollBtn');
-      if (btn) { btn.textContent = '▶'; btn.classList.remove('active'); }
+      btn.textContent = '▶';
+      btn.classList.remove('active');
+      btn.setAttribute('aria-pressed', 'false');
     };
 
     const toggleAutoScroll = () => {
@@ -12496,50 +12639,96 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       else startAutoScroll();
     };
 
+    const setupOffline = async () => {
+      if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+      const registration = await navigator.serviceWorker.register('./sw.js');
+      const notice = $('#updateNotice');
+      const showUpdate = () => { notice.classList.remove('hidden'); };
+      if (registration.waiting) showUpdate();
+      registration.addEventListener('updatefound', () => {
+        const worker = registration.installing;
+        worker.addEventListener('statechange', () => {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdate();
+        });
+      });
+      let lastCheck = 0;
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data === 'reader-update') showUpdate();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden || Date.now() - lastCheck < 60_000) return;
+        lastCheck = Date.now();
+        navigator.serviceWorker.controller?.postMessage('check-reader-update');
+      });
+      $('#dismissUpdateBtn').onclick = () => { notice.classList.add('hidden'); };
+      $('#reloadReaderBtn').onclick = () => {
+        rememberPosition();
+        if (state.view === 'reader') {
+          history.replaceState({ resumeAfterUpdate: true }, '', location.href);
+        }
+        if (registration.waiting) {
+          navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+          registration.waiting.postMessage('activate-update');
+        } else {
+          location.reload();
+        }
+      };
+    };
+
     // ===== INIT =====
     const init = () => {
-      const last = parseInt(localStorage.getItem('lastChapter'));
-      state.currentChapter = (!isNaN(last) && last < chapters.length && !chapters[last].locked)
-        ? last : 0;
-
+      history.scrollRestoration = 'manual';
       renderCover();
       applySettings();
-      renderTOC();
-      updateView();
+      saveChapterStatus();
+      const resumeAfterUpdate = history.state?.resumeAfterUpdate;
+      if (resumeAfterUpdate) history.replaceState(null, '', location.href);
+      showRoute(resumeAfterUpdate ? readingPosition : null);
+      setupOffline().catch(error => console.warn('Mode offline tidak tersedia:', error));
 
       $('#startReadingBtn').onclick = () => {
-        state.view = 'reader';
-        updateView();
-        renderChapter();
-        scrollTo({ top: 0 });
+        navigate(chapterHash(readingPosition?.chapter ?? 0), readingPosition);
       };
 
-      $('#openTocFromCoverBtn').onclick = () => {
-        state.view = 'toc';
-        updateView();
-        scrollTo({ top: 0 });
-      };
-
-      $('#backToCoverBtn').onclick = () => {
-        state.view = 'cover';
-        updateView();
-        scrollTo({ top: 0 });
-      };
+      $('#openTocFromCoverBtn').onclick = openTOC;
+      $('#backToCoverBtn').onclick = () => navigate('');
 
       $('#tocBtn').onclick = () => {
-        if (state.view === 'toc') {
-          state.view = 'reader';
-          updateView();
-          renderChapter();
-        } else {
-          state.view = 'toc';
-          updateView();
+        if (state.view === 'toc') navigate(tocReturnHash, readingPosition);
+        else openTOC();
+      };
+
+      ['#tocList', '#chapterNav'].forEach(selector => {
+        $(selector).addEventListener('click', event => {
+          const link = event.target.closest('a[href^="#"]');
+          if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          if (link.hash === tocHash) openTOC();
+          else navigate(link.hash);
+        });
+      });
+      addEventListener('hashchange', () => showRoute());
+
+      $('#markReadBtn').onclick = () => {
+        if (!readChapters.delete(state.currentChapter)) readChapters.add(state.currentChapter);
+        saveChapterStatus();
+        updateReadButton();
+      };
+      $('#copyChapterBtn').onclick = async () => {
+        const url = new URL('./', location.href);
+        url.hash = chapterHash(state.currentChapter);
+        if (location.protocol === 'file:') url.pathname = location.pathname;
+        try {
+          await navigator.clipboard.writeText(url.href);
+          $('#readerActionStatus').textContent = 'Tautan bab disalin.';
+        } catch {
+          window.prompt('Salin tautan bab ini:', url.href);
         }
-        scrollTo({ top: 0 });
       };
 
       $('#settingsBtn').onclick = () => {
-        $('#settingsPanel').classList.toggle('open');
+        const open = $('#settingsPanel').classList.toggle('open');
+        $('#settingsBtn').setAttribute('aria-expanded', open);
       };
 
       $('#autoScrollBtn').onclick = toggleAutoScroll;
@@ -12589,7 +12778,16 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
         };
       });
 
-      addEventListener('scroll', updateProgress, { passive: true });
+      addEventListener('scroll', () => {
+        if (state.view !== 'reader') return;
+        updateProgress();
+        clearTimeout(savePositionTimer);
+        savePositionTimer = setTimeout(rememberPosition, 250);
+      }, { passive: true });
+      addEventListener('pagehide', rememberPosition);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) rememberPosition();
+      });
 
       addEventListener('wheel', () => {
         if (autoScrollActive) stopAutoScroll();
@@ -12599,21 +12797,21 @@ Bantal di atas tikar kubawa masuk ke kamar Ibuk.
       }, { passive: true });
 
       addEventListener('keydown', (e) => {
-        if (e.target.matches('input, textarea')) return;
         if (e.key === 'Escape') {
           closeSettings();
         }
+        if (e.target.closest?.('input, textarea, select, button, a, summary, [contenteditable]')) return;
         if (e.key === ' ' && state.view === 'reader') {
           e.preventDefault();
           toggleAutoScroll();
         }
         if (state.view === 'reader' && !$('#settingsPanel').classList.contains('open')) {
           if (e.key === 'ArrowLeft' && state.currentChapter > 0 && !chapters[state.currentChapter - 1].locked) {
-            state.currentChapter--; renderChapter(); scrollTo({ top: 0 });
+            navigate(chapterHash(state.currentChapter - 1));
           } else if (e.key === 'ArrowRight'
             && state.currentChapter < chapters.length - 1
             && !chapters[state.currentChapter + 1].locked) {
-            state.currentChapter++; renderChapter(); scrollTo({ top: 0 });
+            navigate(chapterHash(state.currentChapter + 1));
           }
         }
       });

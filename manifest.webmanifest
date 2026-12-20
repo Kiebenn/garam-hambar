@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Garam Hambar — Jacky Soe",
+  "short_name": "Garam Hambar",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f1e8",
+  "theme_color": "#f5f1e8",
+  "icons": [
+    { "src": "./icons/garam-hambar-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/garam-hambar-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
